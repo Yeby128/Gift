@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>寻找遗失的爱心拼图 💕</title>
+  <style>
+    :root {
+      --pink-light: #fff0f5;
+      --pink-soft: #ffc0d9;
+      --pink-mid: #ff8fab;
+      --pink-deep: #e8437a;
+      --pink-glow: #ff6b9d;
+      --rose: #c44569;
+      --cream: #fff9fb;
+      --text: #5c3d4a;
+      --text-light: #8b6b7a;
+      --shadow: rgba(232, 67, 122, 0.15);
+      --shadow-deep: rgba(196, 69, 105, 0.25);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #fff0f5 0%, #ffe4ec 40%, #ffd6e7 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 漂浮爱心背景 */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.4; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: 0 8px 32px var(--shadow), 0 2px 8px rgba(255, 143, 171, 0.1);
+      border: 1px solid rgba(255, 192, 217, 0.5);
+      margin-bottom: 20px;
+      animation: fadeSlideIn 0.6s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes pieceUnlock {
+      0% { transform: scale(0.8) rotate(-5deg); opacity: 0; filter: blur(4px); }
+      60% { transform: scale(1.08) rotate(2deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; filter: blur(0); }
+    }
+
+    @keyframes celebrate {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.1) rotate(-3deg); }
+      75% { transform: scale(1.1) rotate(3deg); }
+    }
+
+    /* 封面页 */
+    #cover {
+      text-align: center;
+      padding-top: 40px;
+    }
+
+    .cover-emoji {
+      font-size: 4rem;
+      animation: pulse 2s ease-in-out infinite;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .cover-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--pink-deep), var(--rose));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .cover-subtitle {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 28px;
+    }
+
+    .cover-story {
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: var(--text);
+      margin-bottom: 28px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255, 192, 217, 0.2), rgba(255, 240, 245, 0.5));
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--pink-mid);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 36px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, var(--pink-glow), var(--pink-deep));
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--shadow-deep);
+      transition: transform 0.2s, box-shadow 0.2s;
+      letter-spacing: 1px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 12px var(--shadow);
+    }
+
+    .btn-shimmer {
+      background: linear-gradient(90deg, var(--pink-deep), var(--pink-glow), var(--rose), var(--pink-glow), var(--pink-deep));
+      background-size: 200% auto;
+      animation: shimmer 3s linear infinite;
+    }
+
+    /* 游戏主界面 */
+    #game {
+      display: none;
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--pink-soft);
+      transition: all 0.4s ease;
+    }
+
+    .progress-dot.active {
+      background: var(--pink-deep);
+      box-shadow: 0 0 12px var(--pink-glow);
+      transform: scale(1.2);
+    }
+
+    .progress-dot.done {
+      background: var(--pink-mid);
+    }
+
+    .level-badge {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 12px;
+      padding: 4px 14px;
+      background: linear-gradient(135deg, var(--pink-soft), var(--pink-mid));
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 20px;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    .level-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--rose);
+      margin-bottom: 12px;
+    }
+
+    .chapter-tag {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .level-story {
+      font-size: 0.92rem;
+      line-height: 1.85;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .story-scene {
+      background: linear-gradient(135deg, rgba(255, 240, 245, 0.6), rgba(255, 255, 255, 0.8));
+      border-radius: var(--radius-sm);
+      padding: 14px 14px 6px;
+      border: 1px solid rgba(255, 192, 217, 0.4);
+      margin-bottom: 4px;
+    }
+
+    .story-scene p {
+      margin-bottom: 12px;
+    }
+
+    .char-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .char-tag.boy {
+      background: rgba(100, 149, 237, 0.15);
+      color: #5b7fb8;
+    }
+
+    .char-tag.girl {
+      background: rgba(255, 143, 171, 0.2);
+      color: var(--rose);
+    }
+
+    .story-divider {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--pink-mid);
+      margin: 10px 0 14px;
+      letter-spacing: 2px;
+    }
+
+    .gift-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(255, 143, 171, 0.15);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: var(--rose);
+      margin-bottom: 16px;
+    }
+
+    .riddle-box {
+      background: linear-gradient(135deg, #fff5f8, #ffe8f0);
+      border: 1px dashed var(--pink-mid);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .escape-note {
+      background: linear-gradient(135deg, #fff9f0, #fff5e8);
+      border: 1px solid #e8d4b8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      font-size: 0.88rem;
+      line-height: 1.75;
+      text-align: left;
+      color: #5c4a3a;
+      box-shadow: inset 0 0 8px rgba(180, 140, 80, 0.08);
+    }
+
+    .escape-note .note-title {
+      font-weight: 700;
+      color: #8b6914;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+    }
+
+    .escape-lock {
+      display: inline-block;
+      letter-spacing: 6px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--rose);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--pink-soft);
+      margin: 8px 0;
+    }
+
+    .cipher-puzzle {
+      background: linear-gradient(160deg, #ffe8f0, #ffd6e7);
+      border-radius: 10px;
+      padding: 20px 16px 16px;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .cipher-symbols {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .cipher-glyph {
+      width: 36px;
+      height: 36px;
+      color: #3a3a3a;
+      flex-shrink: 0;
+    }
+
+    .cipher-label {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #3a3a3a;
+      letter-spacing: 4px;
+      margin: 0;
+    }
+
+    .morse-chart {
+      background: #faf8f5;
+      border: 1px solid #e0d8cc;
+      border-radius: 8px;
+      padding: 12px 10px;
+      margin: 12px 0;
+      font-size: 0.72rem;
+      line-height: 1.9;
+      text-align: left;
+      color: #2a2a2a;
+    }
+
+    .morse-chart .morse-title {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--rose);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .morse-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-bottom: 4px;
+    }
+
+    .morse-item {
+      white-space: nowrap;
+    }
+
+    .morse-item .letter {
+      color: var(--pink-deep);
+      font-weight: 700;
+    }
+
+    .morse-code-block {
+      background: linear-gradient(160deg, #ffe8f0, #ffd6e7);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .icon-puzzle {
+      background: linear-gradient(160deg, #eef6ff, #e3f0ff);
+      border-radius: 10px;
+      padding: 18px 14px 14px;
+      margin: 12px 0;
+      text-align: center;
+      border: 1px solid rgba(91, 127, 184, 0.2);
+    }
+
+    .icon-puzzle-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5b7fb8;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .icon-hint-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px 0 6px;
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .icon-equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .icon-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 54px;
+    }
+
+    .icon-cell .emoji {
+      font-size: 2.1rem;
+      line-height: 1;
+    }
+
+    .icon-cell .label {
+      font-size: 0.68rem;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    .icon-op {
+      font-size: 1.3rem;
+      color: var(--pink-deep);
+      font-weight: 700;
+      padding-bottom: 14px;
+    }
+
+    .icon-clues {
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.75;
+      color: #4a5568;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .icon-clues p {
+      margin: 0 0 6px;
+    }
+
+    .icon-clues p:last-child {
+      margin-bottom: 0;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 200px;
+      margin: 14px auto 12px;
+    }
+
+    .icon-grid-item {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(91, 127, 184, 0.28);
+      border-radius: 10px;
+      padding: 18px 10px;
+      font-size: 2rem;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(91, 127, 184, 0.08);
+    }
+
+    .icon-grid-note {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      margin: 0 0 4px;
+    }
+
+    .icon-cryptic {
+      font-size: 0.86rem;
+      line-height: 1.9;
+      color: #3d4a5c;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+      border: 1px dashed rgba(91, 127, 184, 0.35);
+    }
+
+    .icon-cryptic p {
+      margin: 0;
+    }
+
+    .icon-cryptic-oneline {
+      display: block;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .morse-code-block .code {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      word-spacing: 1.6em;
+      color: #2a2a2a;
+      font-family: "Courier New", Courier, monospace;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .input-group.answered {
+      justify-content: center;
+    }
+
+    .answer-input {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 2px solid var(--pink-soft);
+      border-radius: 50px;
+      outline: none;
+      background: white;
+      color: var(--text);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .input-group.answered .answer-input {
+      flex: none;
+      width: auto;
+      min-width: 140px;
+      max-width: 75%;
+      text-align: center;
+      border-color: var(--pink-mid);
+      background: rgba(255, 240, 245, 0.6);
+      font-weight: 600;
+      color: var(--rose);
+    }
+
+    .answer-result {
+      text-align: center;
+      margin-bottom: 16px;
+      animation: fadeSlideIn 0.5s ease-out;
+    }
+
+    .answer-illustration {
+      margin-bottom: 12px;
+    }
+
+    .answer-illustration img {
+      max-width: 85%;
+      max-height: 220px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 6px 20px var(--shadow);
+      border: 3px solid white;
+      background: white;
+    }
+
+    .answer-congrats {
+      font-size: 0.95rem;
+      color: var(--rose);
+      font-weight: 600;
+      line-height: 1.55;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    .answer-congrats-lead {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .answer-congrats-rest {
+      display: block;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .answer-input:focus {
+      border-color: var(--pink-mid);
+      box-shadow: 0 0 0 4px rgba(255, 143, 171, 0.2);
+    }
+
+    .btn-submit {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .error-msg {
+      color: var(--rose);
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+      margin-bottom: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 故事揭示 */
+    .story-reveal {
+      display: none;
+      margin-top: 16px;
+      animation: fadeSlideIn 0.5s ease-out;
+    }
+
+    .story-reveal.show {
+      display: block;
+    }
+
+    .story-reveal .level-story {
+      margin-bottom: 0;
+    }
+
+    /* 线索揭示 */
+    .clue-reveal {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.1), rgba(255, 192, 217, 0.2));
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--pink-soft);
+      animation: fadeSlideIn 0.5s ease-out;
+    }
+
+    .clue-reveal.show {
+      display: block;
+    }
+
+    .clue-reveal h4 {
+      color: var(--pink-deep);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .clue-reveal p {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .btn-next {
+      display: none;
+      width: 100%;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .btn-next.show {
+      display: block;
+    }
+
+    /* 拼图区域（四关全通后显示） */
+    .puzzle-section {
+      display: none;
+      text-align: center;
+    }
+
+    .puzzle-section.show {
+      display: block;
+      animation: fadeSlideIn 0.6s ease-out;
+    }
+
+    .puzzle-title-wrap {
+      min-height: 4.8em;
+      margin-bottom: 16px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .puzzle-section h3 {
+      font-size: 0.95rem;
+      color: var(--rose);
+      margin: 0;
+      font-weight: 600;
+      line-height: 1.55;
+      text-align: center;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    .puzzle-board {
+      display: grid;
+      grid-template-columns: repeat(2, 110px);
+      grid-template-rows: repeat(2, 110px);
+      gap: 6px;
+      width: fit-content;
+      height: fit-content;
+      margin: 0 auto 12px;
+      border-radius: var(--radius-sm);
+      transition: gap 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .puzzle-board.complete {
+      gap: 0;
+      margin-bottom: 0;
+      border-radius: 0;
+      overflow: hidden;
+      box-shadow: 0 8px 28px var(--shadow-deep);
+      line-height: 0;
+    }
+
+    .puzzle-board.complete + .puzzle-count {
+      display: none;
+    }
+
+    .puzzle-flip-card {
+      width: 110px;
+      height: 110px;
+      perspective: 700px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .puzzle-flip-card:focus-visible {
+      outline: 2px solid var(--pink-mid);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    .puzzle-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+      border-radius: 10px;
+      box-shadow: 0 4px 14px var(--shadow);
+    }
+
+    .puzzle-flip-card.flipped .puzzle-flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .puzzle-board.complete .puzzle-flip-inner,
+    .puzzle-board.complete .puzzle-flip-front,
+    .puzzle-board.complete .puzzle-flip-back {
+      box-shadow: none;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .puzzle-board.complete .puzzle-flip-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      vertical-align: top;
+    }
+
+    .puzzle-flip-front,
+    .puzzle-flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .puzzle-flip-back {
+      transform: rotateY(180deg);
+    }
+
+    .puzzle-flip-front img,
+    .puzzle-flip-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .puzzle-photo-part {
+      width: 100%;
+      height: 100%;
+      background-repeat: no-repeat;
+      background-size: 200% 200%;
+    }
+
+    .puzzle-draw-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #fff5f8, #ffe8f0);
+    }
+
+    .puzzle-count {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: 10px;
+    }
+
+    /* 终章 */
+    #finale {
+      display: none;
+      text-align: center;
+    }
+
+    .finale-photo {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1;
+      margin: 0 auto 24px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 12px 40px var(--shadow-deep);
+      border: 4px solid white;
+      animation: celebrate 1s ease-in-out;
+    }
+
+    .finale-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .finale-photo .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--pink-soft), var(--pink-mid), var(--rose));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+    }
+
+    .finale-photo .photo-placeholder span {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .finale-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--pink-deep), var(--rose));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .finale-letter {
+      text-align: left;
+      font-size: 0.92rem;
+      line-height: 2;
+      color: var(--text);
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--pink-soft);
+      margin-bottom: 20px;
+    }
+
+    .finale-letter .sign {
+      text-align: right;
+      font-style: italic;
+      color: var(--rose);
+      margin-top: 12px;
+    }
+
+    .sparkle {
+      display: inline-block;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .finale-title .heart-beat {
+      display: inline-block;
+      margin-left: 4px;
+      -webkit-text-fill-color: initial;
+      color: var(--pink-deep);
+      animation: heartbeat 1.2s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.3); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.18); }
+      56% { transform: scale(1); }
+    }
+
+    /* 隐藏类 */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="container">
+
+    <!-- 封面 -->
+    <section id="cover">
+      <div class="card">
+        <span class="cover-emoji">💕</span>
+        <h1 class="cover-title">寻找遗失的爱心拼图</h1>
+        <p class="cover-subtitle">我为你准备的浪漫冒险</p>
+        <div class="cover-story">
+          <p>亲爱的宝贝，</p>
+          <p>还记得我们的故事吗？</p>
+          <p>我们相爱两年啦！</p>
+          <p>天使把我们的幸福拆成了4块拼图，分别藏进了四份礼物里！</p>
+          <p>你需要通过4道爱的考验，解开谜题，兑换我们的幸福，找到所有礼物的地点～</p>
+          <p>准备好了吗？出发！ ✨</p>
+        </div>
+        <button class="btn btn-shimmer" onclick="startGame()">开始寻宝之旅</button>
+      </div>
+    </section>
+
+    <!-- 游戏区 -->
+    <section id="game">
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-dot active"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+        <div class="progress-dot"></div>
+      </div>
+
+      <div class="card" id="levelCard">
+        <!-- 动态填充 -->
+      </div>
+    </section>
+
+    <!-- 终章 -->
+    <section id="finale">
+      <div class="card puzzle-section" id="puzzleSection">
+        <div class="puzzle-title-wrap">
+          <h3 id="puzzleTitle">恭喜你！集齐全部手绘图！点击兑换我们的幸福吧！</h3>
+        </div>
+        <div class="puzzle-board" id="puzzleBoard"></div>
+        <p class="puzzle-count" id="puzzleCount">点击每张手绘图翻开惊喜（0 / 4）</p>
+      </div>
+
+      <div class="card">
+        <h2 class="finale-title">两周年快乐！！！<br>我的男孩 <span class="heart-beat" aria-hidden="true">💓</span></h2>
+        <div class="finale-letter" id="finaleLetter">
+          <!-- 动态填充 -->
+        </div>
+        <button class="btn" onclick="location.reload()">重温这场冒险</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════
+    //  🎀 可自定义配置区 — 按需修改以下内容
+    // ═══════════════════════════════════════════
+    const CONFIG = {
+      // 合照（二选一）：
+      // 方式一：把合照切成 4 张，按左上→右上→左下→右下顺序填入 photoParts
+      // 方式二：整张合照转 base64 粘贴到 photoBase64（自动切成四块）
+      photoParts: ['合照1.png', '合照2.png', '合照3.png', '合照4.png'],
+      photoBase64: '',
+
+      // 每关正确答案（不区分大小写，会自动去除首尾空格）
+      answers: ['bag', '内裤', '耳机', '0610'],
+
+      // 每关答对后显示的插图（留空 '' 则显示答案文字）
+      // 方式一：把图片放在 index.html 同目录，填文件名如 'bag.png'
+      // 方式二：把图片转成 base64，粘贴完整字符串如 'data:image/png;base64,xxxxx'
+      answerImages: ['bag.png', '内裤.png', '耳机.png', '键盘.png'],
+
+      // 每关礼物藏匿位置线索
+      locations: [
+        '🎒 每天你上班前伸手最多次的地方～',
+        '🩲 当然是最重要的地方啦～',
+        '🎧 可能是卧室床头柜抽屉里，也可能是你的背包里～',
+        '⌨️ 即将成为我们一起看书办公的地方～'
+      ],
+
+      // 终章告白信（女孩写给男朋友）
+      confession: `亲爱的宝贝：
+两年前的今天，在回来的出租车上，我的心跳快得像要飞出胸膛。
+没想到，这一问就是730天。
+
+谢谢你包容我的小任性，谢谢你在我说「没事」时依然抱住我；
+谢谢你陪我吃遍大街小巷，也陪我熬过每一个平凡的夜晚；
+更谢谢你无时无刻都在背后默默支持我、肯定我。
+
+这四份礼物，勉强就算是我精心挑选的吧～
+陪你出门的斜挎包，陪你工作的键盘，陪你听歌的耳机，还有……最贴身的小礼物，这可难不倒我这种观察力极强的女孩子～
+
+但比起礼物，我更想送你的是未来。
+下一个两周年，十周年，亦或是一辈子，也许我们能一直一起寻宝，一起把日子过成最喜欢的样子！
+
+我爱你，不止两周年，是每一天。
+
+永远属于你的女孩 ❤️`
+    };
+
+    // ═══════════════════════════════════════════
+    //  关卡数据
+    // ═══════════════════════════════════════════
+    const LEVELS = [
+      {
+        badge: '第一关',
+        chapter: '第一章 · 清晨出门篇',
+        title: '初遇的信物 · 斜挎包',
+        gift: '🎒 斜挎包',
+        story: `<div class="story-scene">
+          <p><span class="char-tag boy">👦 你</span> 总在出门前把钥匙、耳机、手机塞得满身都是，临到门口又翻箱倒柜，嘴里念叨着「完了完了要迟到了！」</p>
+          <p><span class="char-tag girl">👧 我</span> 后来，我悄悄记下你每一次慌张出门的样子，也希望往后的每一次出门，它都能代替我陪你出发</p>
+        </div>`,
+        riddle: `💕 <strong>准备好上强度了吗？！～</strong>
+        <div class="morse-chart">
+          <div class="morse-title">摩斯密码对照表</div>
+          <div class="morse-row">
+            <span class="morse-item"><span class="letter">A</span> .-</span>
+            <span class="morse-item"><span class="letter">B</span> -...</span>
+            <span class="morse-item"><span class="letter">C</span> -.-.</span>
+            <span class="morse-item"><span class="letter">D</span> -..</span>
+            <span class="morse-item"><span class="letter">E</span> .</span>
+          </div>
+          <div class="morse-row">
+            <span class="morse-item"><span class="letter">F</span> ..-.</span>
+            <span class="morse-item"><span class="letter">G</span> --.</span>
+            <span class="morse-item"><span class="letter">H</span> ....</span>
+            <span class="morse-item"><span class="letter">I</span> ..</span>
+            <span class="morse-item"><span class="letter">J</span> .---</span>
+          </div>
+          <div class="morse-row">
+            <span class="morse-item"><span class="letter">K</span> -.-</span>
+            <span class="morse-item"><span class="letter">L</span> .-..</span>
+            <span class="morse-item"><span class="letter">M</span> --</span>
+            <span class="morse-item"><span class="letter">N</span> -.</span>
+            <span class="morse-item"><span class="letter">O</span> ---</span>
+          </div>
+          <div class="morse-row">
+            <span class="morse-item"><span class="letter">P</span> .--.</span>
+            <span class="morse-item"><span class="letter">Q</span> --.-</span>
+            <span class="morse-item"><span class="letter">R</span> .-.</span>
+            <span class="morse-item"><span class="letter">S</span> ...</span>
+            <span class="morse-item"><span class="letter">T</span> -</span>
+          </div>
+          <div class="morse-row">
+            <span class="morse-item"><span class="letter">U</span> ..-</span>
+            <span class="morse-item"><span class="letter">V</span> ...-</span>
+            <span class="morse-item"><span class="letter">W</span> .--</span>
+            <span class="morse-item"><span class="letter">X</span> -..-</span>
+            <span class="morse-item"><span class="letter">Y</span> -.--</span>
+            <span class="morse-item"><span class="letter">Z</span> --..</span>
+          </div>
+        </div>
+        <div class="morse-code-block">
+          <div class="code">-... .- --.</div>
+        </div>
+        <small style="color:#8b6b7a">（对照上表破译，输入英文单词答案）</small>`
+      },
+      {
+        badge: '第二关',
+        chapter: '第二章 · 深夜守候篇',
+        title: '指尖的温柔 · 键盘',
+        gift: '⌨️ 键盘',
+        story: `<div class="story-scene">
+          <p><span class="char-tag boy">👦 你</span> 是个大大咧咧的男孩，衣服乱了随手一扔，日用品用完了也总说「下次再买」，从不放在心上</p>
+          <p><span class="char-tag girl">👧 我</span> 却什么都看在眼里——你缺什么、用什么尺码，我都一清二楚hh</p>
+          <p>这份礼物很贴心～ 我也参与着你生活里那些最日常的小事，想让你知道——无论大小事，都要做对方那个最懂你、最照顾你的人。</p>
+        </div>`,
+        riddle: `😏 <strong>贴身小侦探</strong>
+        <div class="escape-note">
+          <div class="note-title">📋 案情笔录</div>
+          <p>① 每天与你肌肤相亲，却从不出现在任何合照里</p>
+          <p>② 弄脏了你会偷偷手洗，生怕被看见</p>
+          <p>③ 旅游忘带它，比忘带充电器还让人坐立不安</p>
+          <p>④ 两个字——「藏得最深」，「用得最勤」</p>
+        </div>
+        <small style="color:#8b6b7a">（输入两个字答案）</small>`
+      },
+      {
+        badge: '第三关',
+        chapter: '第三章 · 喧嚣之外篇',
+        title: '静谧的时光 · 耳机',
+        gift: '🎧 头戴式降噪耳机',
+        story: `<div class="story-scene">
+          <p><span class="char-tag girl">👧 我</span> 希望你戴上它的那一刻，全世界的吵闹都退散</p>
+          <p>而心里那个最重要的声音，永远是我笑着喊你的那句「程哥！」</p>
+        </div>`,
+        riddle: `<div class="icon-puzzle">
+          <div class="icon-hint-row" aria-hidden="true">🚇 🔊 😵‍💫</div>
+          <div class="icon-grid" aria-hidden="true">
+            <div class="icon-grid-item">🙉</div>
+            <div class="icon-grid-item">🌾</div>
+            <div class="icon-grid-item">🤖</div>
+            <div class="icon-grid-item">🎵</div>
+          </div>
+          <div class="icon-cryptic">
+            <p>密语：</p>
+            <p>四象之中，唯真者二。<span class="icon-cryptic-oneline">各取其名一字，舍繁就简，方可封住喧嚣。</span></p>
+          </div>
+        </div>
+        <small style="color:#8b6b7a">（输入两个字的答案）</small>`
+      },
+      {
+        badge: '第四关',
+        chapter: '第四章 · 最贴身的爱',
+        title: '最贴身的爱 · 惊喜',
+        gift: '🩲 内裤',
+        story: `<div class="story-scene">
+          <p><span class="char-tag boy">👦 你</span> 总在电脑前坐到深夜——写代码、回我消息，屏幕的光映在你认真的侧脸上，手指在键盘上敲得飞快...</p>
+          <p><span class="char-tag girl">👧 我</span> 只能抱着手机，躺在沙发上默默回你消息，多给你一点支持的声音💪</p>
+          <p>我知道你为了两人的未来有多努力，想让你的每一次敲击都更顺手，也希望这份努力有我更近的陪伴，加油！我的男孩～</p>
+        </div>`,
+        riddle: `🔐 <strong>爱情的保险柜</strong><br>
+        保险柜上钉着一张粉色便签，画着四个奇怪的符号——<br>
+        <div class="cipher-puzzle">
+          <div class="cipher-symbols">
+            <svg class="cipher-glyph" viewBox="0 0 32 32" aria-label="符号1"><rect x="8" y="8" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+            <svg class="cipher-glyph" viewBox="0 0 32 32" aria-label="符号2"><path d="M8 8 V24 M8 8 H24 M8 24 H24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg>
+            <svg class="cipher-glyph" viewBox="0 0 32 32" aria-label="符号3"><path d="M8 24 H24 M24 8 V24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg>
+            <svg class="cipher-glyph" viewBox="0 0 32 32" aria-label="符号4"><rect x="8" y="8" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+          </div>
+          <p class="cipher-label">四位数密码</p>
+        </div>
+        <small style="color:#8b6b7a">（请输入破译后的四位数字密码）</small>`
+      }
+    ];
+
+    let currentLevel = 0;
+    let completedLevels = 0;
+    let flippedCount = 0;
+
+    const PHOTO_POSITIONS = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
+    const PHOTO_PLACEHOLDERS = [
+      'linear-gradient(135deg, #ff8fab, #ffc0d9)',
+      'linear-gradient(135deg, #ffc0d9, #e8437a)',
+      'linear-gradient(135deg, #e8437a, #c44569)',
+      'linear-gradient(135deg, #c44569, #ff6b9d)'
+    ];
+
+    // 初始化漂浮爱心
+    function initHearts() {
+      const bg = document.getElementById('heartsBg');
+      const hearts = ['💕', '💗', '💖', '💝', '🌸', '✨'];
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'floating-heart';
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDuration = (8 + Math.random() * 12) + 's';
+        heart.style.animationDelay = Math.random() * 10 + 's';
+        bg.appendChild(heart);
+      }
+    }
+
+    function startGame() {
+      document.getElementById('cover').style.display = 'none';
+      document.getElementById('game').style.display = 'block';
+      renderLevel(0);
+    }
+
+    function getPhotoBackHtml(index) {
+      const photoPart = CONFIG.photoParts && CONFIG.photoParts[index];
+      if (photoPart) {
+        return `<img src="${photoPart}" alt="合照第${index + 1}块">`;
+      }
+      if (CONFIG.photoBase64) {
+        return `<div class="puzzle-photo-part" style="background-image:url('${CONFIG.photoBase64}');background-position:${PHOTO_POSITIONS[index]}"></div>`;
+      }
+      return `<div class="puzzle-photo-part" style="background:${PHOTO_PLACEHOLDERS[index]}"></div>`;
+    }
+
+    function initFinalePuzzle() {
+      flippedCount = 0;
+      const board = document.getElementById('puzzleBoard');
+      board.classList.remove('complete');
+      board.innerHTML = '';
+
+      document.getElementById('puzzleTitle').textContent = '恭喜你！集齐全部手绘图！点击兑换我们的幸福吧！';
+      document.getElementById('puzzleCount').textContent = '点击每张手绘图翻开惊喜（0 / 4）';
+
+      for (let i = 0; i < 4; i++) {
+        const frontImg = CONFIG.answerImages[i];
+        const frontHtml = frontImg
+          ? `<img src="${frontImg}" alt="第${i + 1}张手绘图">`
+          : '<div class="puzzle-draw-placeholder">🎨</div>';
+
+        const card = document.createElement('div');
+        card.className = 'puzzle-flip-card';
+        card.dataset.piece = i;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `翻开第${i + 1}张手绘图`);
+        card.innerHTML = `
+          <div class="puzzle-flip-inner">
+            <div class="puzzle-flip-front">${frontHtml}</div>
+            <div class="puzzle-flip-back">${getPhotoBackHtml(i)}</div>
+          </div>`;
+        card.addEventListener('click', () => flipPuzzlePiece(i));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            flipPuzzlePiece(i);
+          }
+        });
+        board.appendChild(card);
+      }
+    }
+
+    function flipPuzzlePiece(index) {
+      const card = document.querySelector(`.puzzle-flip-card[data-piece="${index}"]`);
+      if (!card || card.classList.contains('flipped')) return;
+
+      card.classList.add('flipped');
+      flippedCount++;
+      document.getElementById('puzzleCount').textContent = `已翻转 ${flippedCount} / 4 张`;
+
+      if (flippedCount === 4) {
+        document.getElementById('puzzleBoard').classList.add('complete');
+        document.getElementById('puzzleTitle').textContent = '我们的幸福，完整啦！💕';
+        setTimeout(() => createConfetti(), 400);
+      }
+    }
+
+    function renderLevel(index) {
+      const level = LEVELS[index];
+      const card = document.getElementById('levelCard');
+
+      card.innerHTML = `
+        <span class="level-badge">${level.badge}</span>
+        <div class="riddle-box">${level.riddle}</div>
+        <div class="input-group">
+          <input type="text" class="answer-input" id="answerInput" placeholder="输入你的答案..." autocomplete="off">
+          <button class="btn btn-submit" onclick="checkAnswer()">确认</button>
+        </div>
+        <p class="error-msg" id="errorMsg">答案不对哦，再想想看～ 💭</p>
+        <div class="story-reveal" id="storyReveal">
+          <div class="level-story">${level.story}</div>
+        </div>
+        <div class="clue-reveal" id="clueReveal">
+          <h4>🗺️ 礼物位置</h4>
+          <p id="clueText"></p>
+        </div>
+        <button class="btn btn-next" id="btnNext" onclick="nextLevel()">
+          ${index < 3 ? '继续下一关 →' : '揭晓最终惊喜 ✨'}
+        </button>
+      `;
+
+      updateProgress(index);
+
+      document.getElementById('answerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkAnswer();
+      });
+
+      setTimeout(() => document.getElementById('answerInput').focus(), 300);
+    }
+
+    function updateProgress(index) {
+      const dots = document.querySelectorAll('.progress-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.remove('active', 'done');
+        if (i < index) dot.classList.add('done');
+        else if (i === index) dot.classList.add('active');
+      });
+    }
+
+    function normalizeAnswer(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function checkAnswer() {
+      const input = document.getElementById('answerInput');
+      const userAnswer = normalizeAnswer(input.value);
+      const correctAnswer = normalizeAnswer(CONFIG.answers[currentLevel]);
+
+      if (!userAnswer) {
+        showError('请输入答案哦～');
+        return;
+      }
+
+      if (userAnswer === correctAnswer) {
+        document.getElementById('errorMsg').classList.remove('show');
+        const inputGroup = document.querySelector('.input-group');
+        const answerImage = CONFIG.answerImages && CONFIG.answerImages[currentLevel];
+        const levelNum = currentLevel + 1;
+        const imageHtml = answerImage
+          ? `<div class="answer-illustration"><img src="${answerImage}" alt="手绘图"></div>`
+          : '';
+
+        inputGroup.outerHTML = `
+          <div class="answer-result">
+            ${imageHtml}
+            <p class="answer-congrats">
+              <span class="answer-congrats-lead">恭喜你！</span>
+              <span class="answer-congrats-rest">获得第${levelNum}张手绘图，快集齐4张兑换合照和礼物吧！</span>
+            </p>
+          </div>`;
+
+        document.getElementById('storyReveal').classList.add('show');
+        const clueReveal = document.getElementById('clueReveal');
+        document.getElementById('clueText').textContent = CONFIG.locations[currentLevel];
+        clueReveal.classList.add('show');
+        document.getElementById('btnNext').classList.add('show');
+
+        completedLevels++;
+      } else {
+        showError('答案不对哦，再想想看～ 💭');
+        input.classList.add('shake');
+        setTimeout(() => input.classList.remove('shake'), 400);
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function nextLevel() {
+      currentLevel++;
+      if (currentLevel < 4) {
+        renderLevel(currentLevel);
+      } else {
+        showFinale();
+      }
+    }
+
+    function showFinale() {
+      document.getElementById('game').style.display = 'none';
+      document.getElementById('finale').style.display = 'block';
+
+      document.getElementById('puzzleSection').classList.add('show');
+      initFinalePuzzle();
+
+      document.getElementById('finaleLetter').innerHTML = CONFIG.confession
+        .split('\n')
+        .map(line => line ? `<p>${line}</p>` : '<br>')
+        .join('');
+    }
+
+    function createConfetti() {
+      const colors = ['#ff8fab', '#ffc0d9', '#e8437a', '#ff6b9d', '#c44569'];
+      const container = document.body;
+
+      for (let i = 0; i < 40; i++) {
+        const confetti = document.createElement('div');
+        const size = 6 + Math.random() * 8;
+        confetti.style.cssText = `
+          position: fixed;
+          width: ${size}px;
+          height: ${size}px;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+          top: -20px;
+          left: ${Math.random() * 100}%;
+          z-index: 999;
+          pointer-events: none;
+          animation: confettiFall ${2 + Math.random() * 3}s ease-in forwards;
+          animation-delay: ${Math.random() * 2}s;
+        `;
+        container.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+
+      if (!document.getElementById('confettiStyle')) {
+        const style = document.createElement('style');
+        style.id = 'confettiStyle';
+        style.textContent = `
+          @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+    }
+
+    initHearts();
+  </script>
+</body>
+</html>
